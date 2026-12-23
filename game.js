@@ -28,8 +28,8 @@ const waterDrops = [];
 let dripTimer = 0;
 
 const gates = [
-  { x: 310, y: 440, width: 18, height: 160, isOpen: false },
-  { x: 520, y: 440, width: 18, height: 160, isOpen: true }
+  { x: 310, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 0, requiredWaterLevel: 60 },
+  { x: 520, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 1, requiredWaterLevel: 75 }
 ];
 
 window.addEventListener('keydown', (e) => {
@@ -340,6 +340,12 @@ function update() {
       waterDrops.splice(i, 1);
     }
   }
+
+  // Open each gate when its linked vessel reaches the required water level
+  gates.forEach((gate) => {
+    const vessel = vessels[gate.vesselIndex];
+    gate.isOpen = vessel.waterLevel >= gate.requiredWaterLevel;
+  });
 }
 
 function gameLoop() {
