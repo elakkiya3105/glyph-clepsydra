@@ -98,10 +98,30 @@ window.addEventListener('keyup', (e) => {
   keys[e.key.toLowerCase()] = false;
 });
 
+const restartButton = {
+  x: 330,
+  y: 340,
+  width: 140,
+  height: 44
+};
+
 canvas.addEventListener('click', (e) => {
   const rect = canvas.getBoundingClientRect();
   const mouseX = e.clientX - rect.left;
   const mouseY = e.clientY - rect.top;
+
+  if (gameComplete || crystal.isBroken) {
+    const clickedRestart =
+      mouseX >= restartButton.x &&
+      mouseX <= restartButton.x + restartButton.width &&
+      mouseY >= restartButton.y &&
+      mouseY <= restartButton.y + restartButton.height;
+
+    if (clickedRestart) {
+      restartGame();
+    }
+    return;
+  }
 
   valves.forEach((valve) => {
     const dx = mouseX - valve.x;
@@ -420,6 +440,41 @@ function draw() {
     statusText = `${currentLevel.name} Complete!`;
   }
   ctx.fillText(statusText, canvas.width / 2, canvas.height / 2);
+
+  // Win and Game-Over screens with Restart button
+  if (gameComplete || crystal.isBroken) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = gameComplete ? '#4ade80' : '#f87171';
+    ctx.font = 'bold 36px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(gameComplete ? 'You Win!' : 'Game Over', canvas.width / 2, 240);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillText(
+      gameComplete ? 'Final Obelisk Reached!' : 'The Crystal Shattered!',
+      canvas.width / 2,
+      290
+    );
+
+    // Restart button
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(restartButton.x, restartButton.y, restartButton.width, restartButton.height);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(restartButton.x, restartButton.y, restartButton.width, restartButton.height);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px system-ui, sans-serif';
+    ctx.fillText(
+      'Restart',
+      restartButton.x + restartButton.width / 2,
+      restartButton.y + restartButton.height / 2
+    );
+  }
 }
 
 function update() {
@@ -632,6 +687,12 @@ function loadLevel(index) {
   gates.forEach((gate) => {
     gate.isOpen = false;
   });
+}
+
+function restartGame() {
+  gameComplete = false;
+  unlockedLevel = 1;
+  loadLevel(0);
 }
 
 function gameLoop() {
