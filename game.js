@@ -148,6 +148,16 @@ function drawValves() {
 }
 
 function drawVessels() {
+  // Horizontal connecting pipe between the first two connected water vessels
+  const v1 = vessels[0];
+  const v2 = vessels[1];
+  const pipeY = v1.y + v1.height - 16;
+  ctx.fillStyle = '#0891b2';
+  ctx.fillRect(v1.x + v1.width, pipeY, v2.x - (v1.x + v1.width), 8);
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(v1.x + v1.width, pipeY, v2.x - (v1.x + v1.width), 8);
+
   vessels.forEach((vessel) => {
     const valve = valves[vessel.valveIndex];
 
