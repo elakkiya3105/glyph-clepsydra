@@ -2,11 +2,11 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 const levels = [
-  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false, gateReq1: 60, gateReq2: 75, beamGravity: 0.35 },
-  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: true, gateReq1: 70, gateReq2: 85, beamGravity: 0.35 },
-  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true, gateReq1: 75, gateReq2: 90, beamGravity: 0.55 },
-  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true, gateReq1: 80, gateReq2: 95, beamGravity: 0.65 },
-  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true, gateReq1: 85, gateReq2: 95, beamGravity: 0.75 }
+  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false, gateReq1: 60, gateReq2: 75, gateReq3: 0, gateCount: 2, beamGravity: 0.35, windSpeedMultiplier: 1 },
+  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: true, gateReq1: 70, gateReq2: 85, gateReq3: 0, gateCount: 2, beamGravity: 0.35, windSpeedMultiplier: 1 },
+  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true, gateReq1: 75, gateReq2: 90, gateReq3: 0, gateCount: 2, beamGravity: 0.55, windSpeedMultiplier: 1 },
+  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true, gateReq1: 80, gateReq2: 90, gateReq3: 85, gateCount: 3, beamGravity: 0.65, windSpeedMultiplier: 1.6 },
+  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true, gateReq1: 85, gateReq2: 95, gateReq3: 90, gateCount: 3, beamGravity: 0.75, windSpeedMultiplier: 2.0 }
 ];
 
 let currentLevelIndex = 0;
@@ -54,7 +54,8 @@ let dripTimer = 0;
 
 const gates = [
   { x: 310, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 0, requiredWaterLevel: 60 },
-  { x: 520, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 1, requiredWaterLevel: 75 }
+  { x: 520, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 1, requiredWaterLevel: 75 },
+  { x: 660, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 2, requiredWaterLevel: 85 }
 ];
 
 const walls = [
@@ -283,7 +284,7 @@ function drawDrops() {
 }
 
 function drawGates() {
-  gates.forEach((gate) => {
+  gates.slice(0, currentLevel.gateCount).forEach((gate) => {
     if (gate.isOpen) {
       // Open gate: retracted at top with dashed/subtle passage indicator
       ctx.strokeStyle = 'rgba(217, 119, 6, 0.4)';
@@ -441,7 +442,8 @@ function update() {
   player.y = Math.max(minY, Math.min(maxY, player.y));
 
   // Block player movement if colliding with any wall or closed gate
-  const blockers = [...walls, ...gates.filter((gate) => !gate.isOpen)];
+  const activeGates = gates.slice(0, currentLevel.gateCount);
+  const blockers = [...walls, ...activeGates.filter((gate) => !gate.isOpen)];
   blockers.forEach((blocker) => {
     const overlaps =
       player.x < blocker.x + blocker.width &&
@@ -560,7 +562,7 @@ function update() {
   // Moving desert winds: push player and disturb crystal balance
   if (currentLevel.hasDesertWind) {
     desertWinds.forEach((wind) => {
-      wind.x += wind.speedX;
+      wind.x += wind.speedX * currentLevel.windSpeedMultiplier;
       if (wind.speedX > 0 && wind.x > canvas.width) {
         wind.x = -wind.width;
       } else if (wind.speedX < 0 && wind.x + wind.width < 0) {
@@ -619,6 +621,7 @@ function loadLevel(index) {
 
   gates[0].requiredWaterLevel = currentLevel.gateReq1;
   gates[1].requiredWaterLevel = currentLevel.gateReq2;
+  gates[2].requiredWaterLevel = currentLevel.gateReq3;
   gates.forEach((gate) => {
     gate.isOpen = false;
   });
