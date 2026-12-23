@@ -27,6 +27,11 @@ const vessels = [
 const waterDrops = [];
 let dripTimer = 0;
 
+const gates = [
+  { x: 310, y: 440, width: 18, height: 160, isOpen: false },
+  { x: 520, y: 440, width: 18, height: 160, isOpen: true }
+];
+
 window.addEventListener('keydown', (e) => {
   keys[e.key.toLowerCase()] = true;
 });
@@ -222,11 +227,34 @@ function drawDrops() {
   });
 }
 
+function drawGates() {
+  gates.forEach((gate) => {
+    if (gate.isOpen) {
+      // Open gate: retracted at top with dashed/subtle passage indicator
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gate.x, gate.y, gate.width, gate.height);
+
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(gate.x - 2, gate.y - 6, gate.width + 4, 14);
+    } else {
+      // Closed gate: solid stone & bronze barrier blocking the path
+      ctx.fillStyle = '#57534e';
+      ctx.fillRect(gate.x, gate.y, gate.width, gate.height);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gate.x, gate.y, gate.width, gate.height);
+    }
+  });
+}
+
 function draw() {
   drawBackground();
   drawVessels();
   drawDrops();
   drawValves();
+  drawGates();
   drawPlayer();
 
   ctx.fillStyle = '#e6e9ef';
@@ -237,6 +265,9 @@ function draw() {
 }
 
 function update() {
+  const prevX = player.x;
+  const prevY = player.y;
+
   if (keys['arrowleft'] || keys['a']) {
     player.x -= player.speed;
   }
@@ -255,6 +286,22 @@ function update() {
   const maxY = canvas.height - player.height;
   player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
   player.y = Math.max(minY, Math.min(maxY, player.y));
+
+  // Block player movement if colliding with any closed gate
+  gates.forEach((gate) => {
+    if (!gate.isOpen) {
+      const overlaps =
+        player.x < gate.x + gate.width &&
+        player.x + player.width > gate.x &&
+        player.y < gate.y + gate.height &&
+        player.y + player.height > gate.y;
+
+      if (overlaps) {
+        player.x = prevX;
+        player.y = prevY;
+      }
+    }
+  });
 
   // Update water-clock vessels based on linked valve state
   vessels.forEach((vessel) => {
