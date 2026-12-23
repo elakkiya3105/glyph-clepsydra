@@ -1,6 +1,14 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+const player = {
+  x: 120,
+  y: 412,
+  width: 32,
+  height: 48,
+  color: '#3b82f6'
+};
+
 function drawBackground() {
   // Desert sky gradient
   const skyGrad = ctx.createLinearGradient(0, 0, 0, 440);
@@ -66,8 +74,19 @@ function drawBackground() {
   ctx.fill();
 }
 
+function drawPlayer() {
+  // Body
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  // Head
+  ctx.fillStyle = '#f3d2b3';
+  ctx.fillRect(player.x + 6, player.y - 14, player.width - 12, 14);
+}
+
 function draw() {
   drawBackground();
+  drawPlayer();
 
   ctx.fillStyle = '#e6e9ef';
   ctx.font = '24px system-ui, sans-serif';
