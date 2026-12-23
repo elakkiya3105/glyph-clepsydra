@@ -6,8 +6,19 @@ const player = {
   y: 412,
   width: 32,
   height: 48,
+  speed: 4,
   color: '#3b82f6'
 };
+
+const keys = {};
+
+window.addEventListener('keydown', (e) => {
+  keys[e.key.toLowerCase()] = true;
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.key.toLowerCase()] = false;
+});
 
 function drawBackground() {
   // Desert sky gradient
@@ -95,8 +106,35 @@ function draw() {
   ctx.fillText('game ready', canvas.width / 2, canvas.height / 2);
 }
 
-function init() {
+function update() {
+  if (keys['arrowleft'] || keys['a']) {
+    player.x -= player.speed;
+  }
+  if (keys['arrowright'] || keys['d']) {
+    player.x += player.speed;
+  }
+  if (keys['arrowup'] || keys['w']) {
+    player.y -= player.speed;
+  }
+  if (keys['arrowdown'] || keys['s']) {
+    player.y += player.speed;
+  }
+
+  // Keep player on the sandy ground and within canvas bounds
+  const minY = 440 - player.height;
+  const maxY = canvas.height - player.height;
+  player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+  player.y = Math.max(minY, Math.min(maxY, player.y));
+}
+
+function gameLoop() {
+  update();
   draw();
+  requestAnimationFrame(gameLoop);
+}
+
+function init() {
+  gameLoop();
 }
 
 init();
