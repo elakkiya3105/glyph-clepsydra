@@ -40,6 +40,15 @@ const crystal = {
   isBroken: false
 };
 
+const beam = {
+  x: 400,
+  y: 270,
+  width: 220,
+  height: 10,
+  angle: 0,
+  maxAngle: 0.35
+};
+
 window.addEventListener('keydown', (e) => {
   keys[e.key.toLowerCase()] = true;
 });
@@ -277,12 +286,35 @@ function drawCrystal() {
   ctx.restore();
 }
 
+function drawBeam() {
+  // Fulcrum triangle
+  ctx.fillStyle = '#8f5c38';
+  ctx.beginPath();
+  ctx.moveTo(beam.x, beam.y);
+  ctx.lineTo(beam.x - 16, beam.y + 24);
+  ctx.lineTo(beam.x + 16, beam.y + 24);
+  ctx.closePath();
+  ctx.fill();
+
+  // Tilting beam
+  ctx.save();
+  ctx.translate(beam.x, beam.y);
+  ctx.rotate(beam.angle);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(-beam.width / 2, -beam.height / 2, beam.width, beam.height);
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-beam.width / 2, -beam.height / 2, beam.width, beam.height);
+  ctx.restore();
+}
+
 function draw() {
   drawBackground();
   drawVessels();
   drawDrops();
   drawValves();
   drawGates();
+  drawBeam();
   drawPlayer();
   drawCrystal();
 
@@ -389,6 +421,11 @@ function update() {
       crystal.y = player.y - 26;
     }
   }
+
+  // Tilt beam when crystal moves off-center
+  const offsetRatio = (crystal.x - beam.x) / (canvas.width / 2);
+  const targetAngle = Math.max(-beam.maxAngle, Math.min(beam.maxAngle, offsetRatio * beam.maxAngle));
+  beam.angle += (targetAngle - beam.angle) * 0.1;
 }
 
 function gameLoop() {
