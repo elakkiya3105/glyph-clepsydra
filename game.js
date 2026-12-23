@@ -18,6 +18,12 @@ const valves = [
   { x: 620, y: 485, radius: 18, isOpen: false }
 ];
 
+const vessels = [
+  { x: 195, y: 330, width: 50, height: 90, capacity: 100, waterLevel: 25, fillRate: 0.35, drainRate: 0.08, valveIndex: 0 },
+  { x: 395, y: 330, width: 50, height: 90, capacity: 100, waterLevel: 50, fillRate: 0.35, drainRate: 0.08, valveIndex: 1 },
+  { x: 595, y: 330, width: 50, height: 90, capacity: 100, waterLevel: 15, fillRate: 0.35, drainRate: 0.08, valveIndex: 2 }
+];
+
 window.addEventListener('keydown', (e) => {
   keys[e.key.toLowerCase()] = true;
 });
@@ -138,8 +144,43 @@ function drawValves() {
   });
 }
 
+function drawVessels() {
+  vessels.forEach((vessel) => {
+    const valve = valves[vessel.valveIndex];
+
+    // Connecting pipe from vessel to valve
+    ctx.strokeStyle = valve.isOpen ? '#22d3ee' : '#78716c';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(vessel.x + vessel.width / 2, vessel.y + vessel.height);
+    ctx.lineTo(valve.x, valve.y);
+    ctx.stroke();
+
+    // Vessel outer frame (ancient sandstone/bronze basin)
+    ctx.fillStyle = '#292524';
+    ctx.fillRect(vessel.x, vessel.y, vessel.width, vessel.height);
+
+    // Water inside vessel
+    const fillRatio = vessel.waterLevel / vessel.capacity;
+    const waterHeight = vessel.height * fillRatio;
+    ctx.fillStyle = '#06b6d4';
+    ctx.fillRect(
+      vessel.x + 3,
+      vessel.y + vessel.height - waterHeight,
+      vessel.width - 6,
+      waterHeight
+    );
+
+    // Vessel border & rim
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(vessel.x, vessel.y, vessel.width, vessel.height);
+  });
+}
+
 function draw() {
   drawBackground();
+  drawVessels();
   drawValves();
   drawPlayer();
 
@@ -169,6 +210,16 @@ function update() {
   const maxY = canvas.height - player.height;
   player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
   player.y = Math.max(minY, Math.min(maxY, player.y));
+
+  // Update water-clock vessels based on linked valve state
+  vessels.forEach((vessel) => {
+    const valve = valves[vessel.valveIndex];
+    if (valve.isOpen) {
+      vessel.waterLevel = Math.min(vessel.capacity, vessel.waterLevel + vessel.fillRate);
+    } else {
+      vessel.waterLevel = Math.max(0, vessel.waterLevel - vessel.drainRate);
+    }
+  });
 }
 
 function gameLoop() {
