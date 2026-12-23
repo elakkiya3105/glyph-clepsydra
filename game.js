@@ -478,6 +478,8 @@ function draw() {
 }
 
 function update() {
+  if (gameComplete || crystal.isBroken) return;
+
   const prevX = player.x;
   const prevY = player.y;
 
@@ -671,6 +673,8 @@ function loadLevel(index) {
   beam.angle = 0;
   beam.crystalOffset = 0;
   beam.crystalVelocity = 0;
+  waterDrops.length = 0;
+  dripTimer = 0;
 
   valves.forEach((valve) => {
     valve.isOpen = false;
