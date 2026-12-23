@@ -32,6 +32,14 @@ const gates = [
   { x: 520, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 1, requiredWaterLevel: 75 }
 ];
 
+const crystal = {
+  x: 160,
+  y: 470,
+  size: 14,
+  isCarried: false,
+  isBroken: false
+};
+
 window.addEventListener('keydown', (e) => {
   keys[e.key.toLowerCase()] = true;
 });
@@ -249,6 +257,26 @@ function drawGates() {
   });
 }
 
+function drawCrystal() {
+  if (crystal.isBroken) return;
+
+  ctx.save();
+  ctx.translate(crystal.x, crystal.y);
+  ctx.beginPath();
+  ctx.moveTo(0, -crystal.size);
+  ctx.lineTo(crystal.size * 0.7, 0);
+  ctx.lineTo(0, crystal.size);
+  ctx.lineTo(-crystal.size * 0.7, 0);
+  ctx.closePath();
+
+  ctx.fillStyle = '#a855f7';
+  ctx.fill();
+  ctx.strokeStyle = '#e9d5ff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function draw() {
   drawBackground();
   drawVessels();
@@ -256,6 +284,7 @@ function draw() {
   drawValves();
   drawGates();
   drawPlayer();
+  drawCrystal();
 
   ctx.fillStyle = '#e6e9ef';
   ctx.font = '24px system-ui, sans-serif';
@@ -346,6 +375,20 @@ function update() {
     const vessel = vessels[gate.vesselIndex];
     gate.isOpen = vessel.waterLevel >= gate.requiredWaterLevel;
   });
+
+  // Fragile crystal pickup & carry
+  if (!crystal.isBroken) {
+    if (!crystal.isCarried) {
+      const playerCenterX = player.x + player.width / 2;
+      const playerCenterY = player.y + player.height / 2;
+      if (Math.hypot(playerCenterX - crystal.x, playerCenterY - crystal.y) < 30) {
+        crystal.isCarried = true;
+      }
+    } else {
+      crystal.x = player.x + player.width / 2;
+      crystal.y = player.y - 26;
+    }
+  }
 }
 
 function gameLoop() {
