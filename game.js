@@ -20,6 +20,11 @@ const destination = {
   height: 64
 };
 
+const desertWinds = [
+  { x: 100, y: 240, width: 140, height: 60, speedX: 2.2, force: 1.4 },
+  { x: 450, y: 460, width: 160, height: 70, speedX: -2.6, force: -1.6 }
+];
+
 const player = {
   x: 120,
   y: 412,
@@ -358,6 +363,25 @@ function drawDestination() {
   ctx.fillRect(destination.x + 6, destination.y + 6, destination.width - 12, destination.height - 12);
 }
 
+function drawWinds() {
+  if (!currentLevel.hasDesertWind) return;
+
+  desertWinds.forEach((wind) => {
+    ctx.fillStyle = 'rgba(245, 198, 130, 0.18)';
+    ctx.fillRect(wind.x, wind.y, wind.width, wind.height);
+
+    ctx.strokeStyle = 'rgba(253, 224, 171, 0.45)';
+    ctx.lineWidth = 2;
+    for (let i = 1; i <= 3; i++) {
+      const lineY = wind.y + (wind.height / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(wind.x + 10, lineY);
+      ctx.lineTo(wind.x + wind.width - 10, lineY);
+      ctx.stroke();
+    }
+  });
+}
+
 function draw() {
   drawBackground();
   drawWalls();
@@ -369,6 +393,7 @@ function draw() {
   drawBeam();
   drawPlayer();
   drawCrystal();
+  drawWinds();
 
   ctx.fillStyle = '#e6e9ef';
   ctx.font = '16px system-ui, sans-serif';
@@ -521,6 +546,40 @@ function update() {
     if (reachedDestination) {
       levelComplete = true;
     }
+  }
+
+  // Moving desert winds: push player and disturb crystal balance
+  if (currentLevel.hasDesertWind) {
+    desertWinds.forEach((wind) => {
+      wind.x += wind.speedX;
+      if (wind.speedX > 0 && wind.x > canvas.width) {
+        wind.x = -wind.width;
+      } else if (wind.speedX < 0 && wind.x + wind.width < 0) {
+        wind.x = canvas.width;
+      }
+
+      // Push player if inside wind gust
+      const hitsPlayer =
+        player.x < wind.x + wind.width &&
+        player.x + player.width > wind.x &&
+        player.y < wind.y + wind.height &&
+        player.y + player.height > wind.y;
+      if (hitsPlayer) {
+        player.x = Math.max(20, Math.min(canvas.width - 20 - player.width, player.x + wind.force));
+      }
+
+      // Disturb crystal balance on the beam if wind hits crystal
+      if (!crystal.isBroken && !crystal.isCarried) {
+        const hitsCrystal =
+          crystal.x > wind.x &&
+          crystal.x < wind.x + wind.width &&
+          crystal.y > wind.y &&
+          crystal.y < wind.y + wind.height;
+        if (hitsCrystal) {
+          beam.crystalVelocity += wind.force * 0.08;
+        }
+      }
+    });
   }
 }
 
