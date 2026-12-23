@@ -1,10 +1,23 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-const currentLevel = {
-  number: 1,
-  name: 'Level 1: Sandstone Court',
-  hasDesertWind: false
+const levels = [
+  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false },
+  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: false },
+  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true },
+  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true },
+  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true }
+];
+
+let currentLevelIndex = 0;
+let currentLevel = levels[currentLevelIndex];
+let levelComplete = false;
+
+const destination = {
+  x: 710,
+  y: 460,
+  width: 44,
+  height: 64
 };
 
 const player = {
@@ -332,6 +345,19 @@ function drawWalls() {
   });
 }
 
+function drawDestination() {
+  // Ancient glyph pedestal / portal at the end of the level
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(destination.x, destination.y, destination.width, destination.height);
+
+  ctx.strokeStyle = levelComplete ? '#4ade80' : '#fbbf24';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(destination.x, destination.y, destination.width, destination.height);
+
+  ctx.fillStyle = levelComplete ? 'rgba(74, 222, 128, 0.35)' : 'rgba(251, 191, 36, 0.25)';
+  ctx.fillRect(destination.x + 6, destination.y + 6, destination.width - 12, destination.height - 12);
+}
+
 function draw() {
   drawBackground();
   drawWalls();
@@ -339,6 +365,7 @@ function draw() {
   drawDrops();
   drawValves();
   drawGates();
+  drawDestination();
   drawBeam();
   drawPlayer();
   drawCrystal();
@@ -352,7 +379,11 @@ function draw() {
   ctx.font = '24px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('game ready', canvas.width / 2, canvas.height / 2);
+  ctx.fillText(
+    levelComplete ? `${currentLevel.name} Complete!` : 'game ready',
+    canvas.width / 2,
+    canvas.height / 2
+  );
 }
 
 function update() {
@@ -476,6 +507,19 @@ function update() {
     } else {
       crystal.x = beam.x + Math.cos(beam.angle) * beam.crystalOffset;
       crystal.y = beam.y - beam.height / 2 - crystal.size + Math.sin(beam.angle) * beam.crystalOffset;
+    }
+  }
+
+  // Complete the level when the player reaches the destination with the crystal
+  if (!levelComplete && crystal.isCarried && !crystal.isBroken) {
+    const reachedDestination =
+      player.x < destination.x + destination.width &&
+      player.x + player.width > destination.x &&
+      player.y < destination.y + destination.height &&
+      player.y + player.height > destination.y;
+
+    if (reachedDestination) {
+      levelComplete = true;
     }
   }
 }
