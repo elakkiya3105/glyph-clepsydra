@@ -175,6 +175,28 @@ function drawVessels() {
     ctx.strokeStyle = '#d97706';
     ctx.lineWidth = 3;
     ctx.strokeRect(vessel.x, vessel.y, vessel.width, vessel.height);
+
+    // Water level meter (tick marks along the right side of the vessel)
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.5;
+    for (let i = 1; i < 4; i++) {
+      const tickY = vessel.y + (vessel.height / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(vessel.x + vessel.width - 8, tickY);
+      ctx.lineTo(vessel.x + vessel.width, tickY);
+      ctx.stroke();
+    }
+
+    // Current water level text inside vessel
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      `${Math.round(vessel.waterLevel)}%`,
+      vessel.x + vessel.width / 2,
+      vessel.y + vessel.height / 2
+    );
   });
 }
 
