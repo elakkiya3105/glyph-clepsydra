@@ -24,6 +24,9 @@ const vessels = [
   { x: 595, y: 330, width: 50, height: 90, capacity: 100, waterLevel: 15, fillRate: 0.35, drainRate: 0.08, valveIndex: 2 }
 ];
 
+const waterDrops = [];
+let dripTimer = 0;
+
 window.addEventListener('keydown', (e) => {
   keys[e.key.toLowerCase()] = true;
 });
@@ -200,9 +203,19 @@ function drawVessels() {
   });
 }
 
+function drawDrops() {
+  ctx.fillStyle = '#38bdf8';
+  waterDrops.forEach((drop) => {
+    ctx.beginPath();
+    ctx.arc(drop.x, drop.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
 function draw() {
   drawBackground();
   drawVessels();
+  drawDrops();
   drawValves();
   drawPlayer();
 
@@ -242,6 +255,34 @@ function update() {
       vessel.waterLevel = Math.max(0, vessel.waterLevel - vessel.drainRate);
     }
   });
+
+  // Water-dripping system: spawn droplets above vessels and gradually increase water level
+  dripTimer += 1;
+  if (dripTimer >= 20) {
+    dripTimer = 0;
+    vessels.forEach((vessel, index) => {
+      if (vessel.waterLevel < vessel.capacity) {
+        waterDrops.push({
+          x: vessel.x + vessel.width / 2,
+          y: vessel.y - 24,
+          speed: 2.5,
+          vesselIndex: index
+        });
+      }
+    });
+  }
+
+  for (let i = waterDrops.length - 1; i >= 0; i--) {
+    const drop = waterDrops[i];
+    const vessel = vessels[drop.vesselIndex];
+    drop.y += drop.speed;
+
+    const waterSurfaceY = vessel.y + vessel.height - (vessel.height * (vessel.waterLevel / vessel.capacity));
+    if (drop.y >= waterSurfaceY) {
+      vessel.waterLevel = Math.min(vessel.capacity, vessel.waterLevel + 0.4);
+      waterDrops.splice(i, 1);
+    }
+  }
 }
 
 function gameLoop() {
