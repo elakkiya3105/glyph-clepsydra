@@ -32,6 +32,11 @@ const gates = [
   { x: 520, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 1, requiredWaterLevel: 75 }
 ];
 
+const walls = [
+  { x: 0, y: 440, width: 20, height: 160 },
+  { x: 780, y: 440, width: 20, height: 160 }
+];
+
 const crystal = {
   x: 160,
   y: 470,
@@ -311,8 +316,19 @@ function drawBeam() {
   ctx.restore();
 }
 
+function drawWalls() {
+  ctx.fillStyle = '#785032';
+  walls.forEach((wall) => {
+    ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+    ctx.strokeStyle = '#5c3c24';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(wall.x, wall.y, wall.width, wall.height);
+  });
+}
+
 function draw() {
   drawBackground();
+  drawWalls();
   drawVessels();
   drawDrops();
   drawValves();
@@ -351,19 +367,18 @@ function update() {
   player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
   player.y = Math.max(minY, Math.min(maxY, player.y));
 
-  // Block player movement if colliding with any closed gate
-  gates.forEach((gate) => {
-    if (!gate.isOpen) {
-      const overlaps =
-        player.x < gate.x + gate.width &&
-        player.x + player.width > gate.x &&
-        player.y < gate.y + gate.height &&
-        player.y + player.height > gate.y;
+  // Block player movement if colliding with any wall or closed gate
+  const blockers = [...walls, ...gates.filter((gate) => !gate.isOpen)];
+  blockers.forEach((blocker) => {
+    const overlaps =
+      player.x < blocker.x + blocker.width &&
+      player.x + player.width > blocker.x &&
+      player.y < blocker.y + blocker.height &&
+      player.y + player.height > blocker.y;
 
-      if (overlaps) {
-        player.x = prevX;
-        player.y = prevY;
-      }
+    if (overlaps) {
+      player.x = prevX;
+      player.y = prevY;
     }
   });
 
