@@ -2,11 +2,11 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 const levels = [
-  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false, gateReq1: 60, gateReq2: 75 },
-  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: true, gateReq1: 70, gateReq2: 85 },
-  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true, gateReq1: 75, gateReq2: 90 },
-  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true, gateReq1: 80, gateReq2: 95 },
-  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true, gateReq1: 85, gateReq2: 95 }
+  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false, gateReq1: 60, gateReq2: 75, beamGravity: 0.35 },
+  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: true, gateReq1: 70, gateReq2: 85, beamGravity: 0.35 },
+  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true, gateReq1: 75, gateReq2: 90, beamGravity: 0.55 },
+  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true, gateReq1: 80, gateReq2: 95, beamGravity: 0.65 },
+  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true, gateReq1: 85, gateReq2: 95, beamGravity: 0.75 }
 ];
 
 let currentLevelIndex = 0;
@@ -529,7 +529,7 @@ function update() {
 
   // Keep crystal balanced at the centre of the beam; fall if it slides off
   if (!crystal.isBroken && !crystal.isCarried) {
-    beam.crystalVelocity += Math.sin(beam.angle) * 0.35;
+    beam.crystalVelocity += Math.sin(beam.angle) * currentLevel.beamGravity;
     beam.crystalVelocity *= 0.96;
     beam.crystalOffset += beam.crystalVelocity;
 
