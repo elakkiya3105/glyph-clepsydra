@@ -46,7 +46,10 @@ const beam = {
   width: 220,
   height: 10,
   angle: 0,
-  maxAngle: 0.35
+  maxAngle: 0.35,
+  tiltSpeed: 0.02,
+  crystalOffset: 0,
+  crystalVelocity: 0
 };
 
 window.addEventListener('keydown', (e) => {
@@ -422,10 +425,33 @@ function update() {
     }
   }
 
-  // Tilt beam when crystal moves off-center
+  // Tilt beam when crystal moves off-center, and allow player to adjust with Q / E
+  if (keys['q']) {
+    beam.angle = Math.max(-beam.maxAngle, beam.angle - beam.tiltSpeed);
+  }
+  if (keys['e']) {
+    beam.angle = Math.min(beam.maxAngle, beam.angle + beam.tiltSpeed);
+  }
+
   const offsetRatio = (crystal.x - beam.x) / (canvas.width / 2);
   const targetAngle = Math.max(-beam.maxAngle, Math.min(beam.maxAngle, offsetRatio * beam.maxAngle));
-  beam.angle += (targetAngle - beam.angle) * 0.1;
+  if (!keys['q'] && !keys['e']) {
+    beam.angle += (targetAngle - beam.angle) * 0.05;
+  }
+
+  // Keep crystal balanced at the centre of the beam; fall if it slides off
+  if (!crystal.isBroken && !crystal.isCarried) {
+    beam.crystalVelocity += Math.sin(beam.angle) * 0.35;
+    beam.crystalVelocity *= 0.96;
+    beam.crystalOffset += beam.crystalVelocity;
+
+    if (Math.abs(beam.crystalOffset) > beam.width / 2) {
+      crystal.isBroken = true;
+    } else {
+      crystal.x = beam.x + Math.cos(beam.angle) * beam.crystalOffset;
+      crystal.y = beam.y - beam.height / 2 - crystal.size + Math.sin(beam.angle) * beam.crystalOffset;
+    }
+  }
 }
 
 function gameLoop() {
