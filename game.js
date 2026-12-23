@@ -1,6 +1,12 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+const currentLevel = {
+  number: 1,
+  name: 'Level 1: Sandstone Court',
+  hasDesertWind: false
+};
+
 const player = {
   x: 120,
   y: 412,
@@ -338,6 +344,11 @@ function draw() {
   drawCrystal();
 
   ctx.fillStyle = '#e6e9ef';
+  ctx.font = '16px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(currentLevel.name, 16, 16);
+
   ctx.font = '24px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
