@@ -2,17 +2,18 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 const levels = [
-  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false, gateReq1: 60, gateReq2: 75, gateReq3: 0, gateCount: 2, beamGravity: 0.35, windSpeedMultiplier: 1 },
-  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: true, gateReq1: 70, gateReq2: 85, gateReq3: 0, gateCount: 2, beamGravity: 0.35, windSpeedMultiplier: 1 },
-  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true, gateReq1: 75, gateReq2: 90, gateReq3: 0, gateCount: 2, beamGravity: 0.55, windSpeedMultiplier: 1 },
-  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true, gateReq1: 80, gateReq2: 90, gateReq3: 85, gateCount: 3, beamGravity: 0.65, windSpeedMultiplier: 1.6 },
-  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true, gateReq1: 85, gateReq2: 95, gateReq3: 90, gateCount: 3, beamGravity: 0.75, windSpeedMultiplier: 2.0 }
+  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false, gateReq1: 60, gateReq2: 75, gateReq3: 0, gateReq4: 0, gateCount: 2, beamGravity: 0.35, windSpeedMultiplier: 1 },
+  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: true, gateReq1: 70, gateReq2: 85, gateReq3: 0, gateReq4: 0, gateCount: 2, beamGravity: 0.35, windSpeedMultiplier: 1 },
+  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true, gateReq1: 75, gateReq2: 90, gateReq3: 0, gateReq4: 0, gateCount: 2, beamGravity: 0.55, windSpeedMultiplier: 1 },
+  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true, gateReq1: 80, gateReq2: 90, gateReq3: 85, gateReq4: 0, gateCount: 3, beamGravity: 0.65, windSpeedMultiplier: 1.6 },
+  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true, gateReq1: 85, gateReq2: 95, gateReq3: 90, gateReq4: 95, gateCount: 4, beamGravity: 0.75, windSpeedMultiplier: 2.0 }
 ];
 
 let currentLevelIndex = 0;
 let currentLevel = levels[currentLevelIndex];
 let unlockedLevel = 1;
 let levelComplete = false;
+let gameComplete = false;
 
 const destination = {
   x: 710,
@@ -55,7 +56,8 @@ let dripTimer = 0;
 const gates = [
   { x: 310, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 0, requiredWaterLevel: 60 },
   { x: 520, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 1, requiredWaterLevel: 75 },
-  { x: 660, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 2, requiredWaterLevel: 85 }
+  { x: 660, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 2, requiredWaterLevel: 85 },
+  { x: 690, y: 440, width: 18, height: 160, isOpen: false, vesselIndex: 0, requiredWaterLevel: 95 }
 ];
 
 const walls = [
@@ -411,11 +413,13 @@ function draw() {
   ctx.font = '24px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(
-    levelComplete ? `${currentLevel.name} Complete!` : 'game ready',
-    canvas.width / 2,
-    canvas.height / 2
-  );
+  let statusText = 'game ready';
+  if (gameComplete) {
+    statusText = 'Game Complete! Final Obelisk Reached!';
+  } else if (levelComplete) {
+    statusText = `${currentLevel.name} Complete!`;
+  }
+  ctx.fillText(statusText, canvas.width / 2, canvas.height / 2);
 }
 
 function update() {
@@ -553,7 +557,9 @@ function update() {
 
     if (reachedDestination) {
       levelComplete = true;
-      if (currentLevel.number + 1 > unlockedLevel && currentLevel.number < levels.length) {
+      if (currentLevel.number === levels.length) {
+        gameComplete = true;
+      } else if (currentLevel.number + 1 > unlockedLevel) {
         unlockedLevel = currentLevel.number + 1;
       }
     }
@@ -622,6 +628,7 @@ function loadLevel(index) {
   gates[0].requiredWaterLevel = currentLevel.gateReq1;
   gates[1].requiredWaterLevel = currentLevel.gateReq2;
   gates[2].requiredWaterLevel = currentLevel.gateReq3;
+  gates[3].requiredWaterLevel = currentLevel.gateReq4;
   gates.forEach((gate) => {
     gate.isOpen = false;
   });
