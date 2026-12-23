@@ -2,15 +2,16 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 const levels = [
-  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false },
-  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: false },
-  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true },
-  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true },
-  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true }
+  { number: 1, name: 'Level 1: Sandstone Court', hasDesertWind: false, gateReq1: 60, gateReq2: 75 },
+  { number: 2, name: 'Level 2: Sunlit Aqueduct', hasDesertWind: true, gateReq1: 70, gateReq2: 85 },
+  { number: 3, name: 'Level 3: Windward Obelisk', hasDesertWind: true, gateReq1: 75, gateReq2: 90 },
+  { number: 4, name: 'Level 4: Sunken Cistern', hasDesertWind: true, gateReq1: 80, gateReq2: 95 },
+  { number: 5, name: 'Level 5: Grand Clepsydra', hasDesertWind: true, gateReq1: 85, gateReq2: 95 }
 ];
 
 let currentLevelIndex = 0;
 let currentLevel = levels[currentLevelIndex];
+let unlockedLevel = 1;
 let levelComplete = false;
 
 const destination = {
@@ -82,7 +83,12 @@ const beam = {
 };
 
 window.addEventListener('keydown', (e) => {
-  keys[e.key.toLowerCase()] = true;
+  const key = e.key.toLowerCase();
+  keys[key] = true;
+
+  if (levelComplete && (key === 'enter' || key === ' ') && currentLevelIndex + 1 < levels.length) {
+    loadLevel(currentLevelIndex + 1);
+  }
 });
 
 window.addEventListener('keyup', (e) => {
@@ -545,6 +551,9 @@ function update() {
 
     if (reachedDestination) {
       levelComplete = true;
+      if (currentLevel.number + 1 > unlockedLevel && currentLevel.number < levels.length) {
+        unlockedLevel = currentLevel.number + 1;
+      }
     }
   }
 
@@ -581,6 +590,38 @@ function update() {
       }
     });
   }
+}
+
+function loadLevel(index) {
+  currentLevelIndex = index;
+  currentLevel = levels[currentLevelIndex];
+  levelComplete = false;
+
+  player.x = 120;
+  player.y = 412;
+
+  crystal.x = 160;
+  crystal.y = 470;
+  crystal.isCarried = false;
+  crystal.isBroken = false;
+
+  beam.angle = 0;
+  beam.crystalOffset = 0;
+  beam.crystalVelocity = 0;
+
+  valves.forEach((valve) => {
+    valve.isOpen = false;
+  });
+
+  vessels[0].waterLevel = 25;
+  vessels[1].waterLevel = 50;
+  vessels[2].waterLevel = 15;
+
+  gates[0].requiredWaterLevel = currentLevel.gateReq1;
+  gates[1].requiredWaterLevel = currentLevel.gateReq2;
+  gates.forEach((gate) => {
+    gate.isOpen = false;
+  });
 }
 
 function gameLoop() {
